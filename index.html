@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Untold Archive — Каталог суахилийской литературы</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-paper: #F8F7F4;
+      --bg-surface: #FFFFFF;
+      --bg-muted: #EFECE6;
+      --text-ink: #141413;
+      --text-muted: #57534E;
+      --border-hairline: #E4E0D8;
+      --accent-lapis: #1B365D;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-paper);
+      color: var(--text-ink);
+      font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .site-header {
+      border-bottom: 1px solid var(--border-hairline);
+      background: rgba(248, 247, 244, 0.94);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 16px 0;
+    }
+
+    .brand {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .header-stats {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .hero {
+      padding: 56px 0 40px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .hero-kicker {
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-lapis);
+      font-weight: 600;
+      margin: 0 0 12px;
+    }
+
+    .hero-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+      font-weight: 600;
+      line-height: 1.08;
+      margin: 0 0 16px;
+      max-width: 18ch;
+    }
+
+    .hero-lead {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 66ch;
+      margin: 0 0 28px;
+    }
+
+    .toc-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .toc-nav a {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-ink);
+      text-decoration: none;
+      padding: 4px 0;
+      border-bottom: 1px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .toc-nav a:hover {
+      color: var(--accent-lapis);
+      border-bottom-color: var(--accent-lapis);
+    }
+
+    .catalog-section {
+      padding: 56px 0;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .section-header {
+      margin-bottom: 32px;
+      max-width: 72ch;
+    }
+
+    .section-kicker {
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-lapis);
+      font-weight: 600;
+      margin: 0 0 6px;
+    }
+
+    .section-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
+      font-weight: 600;
+      margin: 0 0 10px;
+      line-height: 1.15;
+    }
+
+    .section-desc {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .authors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    .author-card,
+    .author-details {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 24px;
+    }
+
+    .author-details { padding: 0; }
+
+    .author-summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px;
+      border-bottom: 1px solid transparent;
+    }
+
+    .author-details[open] .author-summary {
+      border-bottom-color: var(--border-hairline);
+    }
+
+    .author-summary::-webkit-details-marker { display: none; }
+
+    .author-heading strong {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      display: block;
+      line-height: 1.2;
+    }
+
+    .author-years, .tabular {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .author-body { padding: 18px 24px 24px; }
+
+    .author-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .author-name {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      margin: 0 0 4px;
+      line-height: 1.2;
+    }
+
+    .author-role {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .author-count {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .author-bio {
+      margin: 0 0 18px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .works-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .work-item {
+      padding: 12px 0;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .work-item:target {
+      background: rgba(27, 54, 93, 0.05);
+      padding-left: 10px;
+      padding-right: 10px;
+      margin-left: -10px;
+      margin-right: -10px;
+    }
+
+    .work-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 12px;
+    }
+
+    .work-code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .work-link {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--accent-lapis);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(27, 54, 93, 0.28);
+      transition: border-color 0.15s ease;
+    }
+
+    .work-link:hover {
+      border-bottom-color: var(--accent-lapis);
+    }
+
+    .work-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-left: auto;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .work-summary {
+      margin: 6px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .site-footer {
+      padding: 36px 0 48px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .authors-grid { grid-template-columns: 1fr; }
+      .work-meta { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="https://untoldarchive.com/ru/">Untold Archive</a>
+      <div class="header-stats">6 разделов · 19 авторов · 25 произведений</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="hero-kicker">Литературный архив · Сводный указатель</p>
+      <h1 class="hero-title">Каталог суахилийской литературы</h1>
+      <p class="hero-lead">
+        Систематизированное собрание на русском языке в трёх уровнях: эпохи и литературные разделы Восточной Африки от средневековых хроник до современной прозы, великие писатели и их главные произведения.
+      </p>
+      <nav class="toc-nav" aria-label="Разделы каталога">
+        <a href="#sw-chronicle">Раздел I: Хроники, предания и героические сказания</a>
+        <a href="#sw-classical-poetry">Раздел II: Классическая поэма-утенди</a>
+        <a href="#sw-modern-prose">Раздел III: Рождение современной прозы</a>
+        <a href="#sw-independence">Раздел IV: Независимость: театр, роман и лирика</a>
+        <a href="#sw-late-novel">Раздел V: Поздний роман: Занзибар, город и утопия</a>
+        <a href="#sw-world">Раздел VI: Занзибар и мировое признание</a>
+      </nav>
+    </section>
+
+      <section class="catalog-section" id="sw-chronicle">
+        <div class="section-header">
+          <p class="section-kicker">Раздел I · XIII–XVI века</p>
+          <h2 class="section-title">Хроники, предания и героические сказания</h2>
+          <p class="section-desc">Древнейшие памятники побережья: династическая хроника Килвы и песни легендарного поэта-воина Льонго.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-kilwa-chronicle">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Неизвестный автор (Килва)</h3>
+                  <p class="author-role">Придворная хроника города-государства · <span class="tabular">XVI в.</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Анонимный летописец султаната Килва, оставивший перечень правителей и рассказ об основании города.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-kilwa-chronicle">
+                  <div class="work-row">
+                    <span class="work-code">СВ-01.01</span>
+                    <a class="work-link" href="./works/kilwa-chronicle-kilwa-chronicle.html">Хроника Килвы</a>
+                    <span class="work-meta">ок. 1520 · Династическая хроника</span>
+                  </div>
+                  <p class="work-summary">История династии Ширази, правивших островным городом, и расцвета торговли золотом и слоновой костью на Суахили-побережье.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-fumo-liyongo">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Фумо Льонго</h3>
+                  <p class="author-role">Легендарный поэт и воин Паты · <span class="tabular">XIII–XIV вв. (предание)</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Герой суахилийской устной традиции, соединяющий в себе воина, поэта и мятежника.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-nyimbo-za-liyongo">
+                  <div class="work-row">
+                    <span class="work-code">СВ-01.02</span>
+                    <a class="work-link" href="./works/fumo-liyongo-nyimbo-za-liyongo.html">Песни Льонго</a>
+                    <span class="work-meta">предание · Героическая лирика</span>
+                  </div>
+                  <p class="work-summary">Песни и сказание о Фумо Льонго, преданном родственником и погибшем от удара в сердце.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+      <section class="catalog-section" id="sw-classical-poetry">
+        <div class="section-header">
+          <p class="section-kicker">Раздел II · XVIII–XIX века</p>
+          <h2 class="section-title">Классическая поэма-утенди</h2>
+          <p class="section-desc">Эпическая, религиозная и назидательная поэзия, записанная арабской вязью на языке суахили.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-mwengo">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Мвенго бин Атумани</h3>
+                  <p class="author-role">Поэт Килвы-Кивинджи · <span class="tabular">XVIII в.</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Один из первых поэтов, чьё имя дошло до нас вместе с датированным текстом.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-utendi-wa-tambuka">
+                  <div class="work-row">
+                    <span class="work-code">СВ-02.01</span>
+                    <a class="work-link" href="./works/mwengo-utendi-wa-tambuka.html">Утенди ва Тамбука</a>
+                    <span class="work-meta">1728 · Эпическая поэма</span>
+                  </div>
+                  <p class="work-summary">Рассказ о войне мусульман с византийским императором Ираклием в стихах четырёхстишной строфы утенди.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-aidarusi">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Аидаруси бин Атумани</h3>
+                  <p class="author-role">Переводчик и комментатор · <span class="tabular">XVIII в.</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор суахилийской версии знаменитой арабской касыды.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-hamziyya">
+                  <div class="work-row">
+                    <span class="work-code">СВ-02.02</span>
+                    <a class="work-link" href="./works/aidarusi-hamziyya.html">Хамзийя</a>
+                    <span class="work-meta">1749 · Религиозная поэма</span>
+                  </div>
+                  <p class="work-summary">Перевод и толкование восхваления пророка Мухаммеда, считающийся старейшей датированной рукописью на суахили.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-abdalla-nasir">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Сайид Абдалла бин Али бин Насир</h3>
+                  <p class="author-role">Поэт-мистик из Паты · <span class="tabular">ок. 1720–1820</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Учёный-суфий, посвятивший поэму бренности мирской славы.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-al-inkishafi">
+                  <div class="work-row">
+                    <span class="work-code">СВ-02.03</span>
+                    <a class="work-link" href="./works/abdalla-nasir-al-inkishafi.html">Аль-Инкишафи</a>
+                    <span class="work-meta">ок. 1820 · Дидактическая поэма</span>
+                  </div>
+                  <p class="work-summary">«Раскрытие души»: размышление о гибели блестящей Паты и о том, как тленны богатство и власть.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-mwana-kupona">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Мвана Купона бинти Мшам</h3>
+                  <p class="author-role">Поэтесса из Ламу · <span class="tabular">XIX в.</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Женщина-автор, чьё назидание дочери читают по сей день.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-utendi-wa-mwana-kupona">
+                  <div class="work-row">
+                    <span class="work-code">СВ-02.04</span>
+                    <a class="work-link" href="./works/mwana-kupona-utendi-wa-mwana-kupona.html">Утенди ва Мвана Купона</a>
+                    <span class="work-meta">1858 · Назидательная поэма</span>
+                  </div>
+                  <p class="work-summary">Наставления матери дочери о браке, домашних обязанностях и благочестии.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+      <section class="catalog-section" id="sw-modern-prose">
+        <div class="section-header">
+          <p class="section-kicker">Раздел III · 1946–1960 годы</p>
+          <h2 class="section-title">Рождение современной прозы</h2>
+          <p class="section-desc">Переход от рукописной традиции к печатному роману: аллегория, сказка и детектив.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-shaaban-robert">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Шаабан Роберт</h3>
+                  <p class="author-role">Поэт, эссеист и прозаик, «отец суахилийской литературы» · <span class="tabular">1909–1962</span></p>
+                </div>
+                <span class="author-count">3 произв.</span>
+              </header>
+              <p class="author-bio">Танганьикский писатель, закрепивший литературный стандарт языка.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-kufikirika">
+                  <div class="work-row">
+                    <span class="work-code">СВ-03.01</span>
+                    <a class="work-link" href="./works/shaaban-robert-kufikirika.html">Куфикирика</a>
+                    <span class="work-meta">1946 · Аллегорическая повесть</span>
+                  </div>
+                  <p class="work-summary">Рассказ о вымышленной стране, где правитель и мудрец спорят о справедливости и власти.</p>
+                </li>
+                <li class="work-item" id="work-kusadikika">
+                  <div class="work-row">
+                    <span class="work-code">СВ-03.02</span>
+                    <a class="work-link" href="./works/shaaban-robert-kusadikika.html">Кусадикика</a>
+                    <span class="work-meta">1951 · Аллегорический роман</span>
+                  </div>
+                  <p class="work-summary">Путешественник попадает в страну, где суд над героем становится поводом для размышления о законе и правах.</p>
+                </li>
+                <li class="work-item" id="work-adili-na-nduguze">
+                  <div class="work-row">
+                    <span class="work-code">СВ-03.03</span>
+                    <a class="work-link" href="./works/shaaban-robert-adili-na-nduguze.html">Адили и его братья</a>
+                    <span class="work-meta">1952 · Нравоучительная повесть</span>
+                  </div>
+                  <p class="work-summary">Судьба добродетельного Адили, преданного завистливыми братьями, и торжество честности.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-muhammed-said-abdulla">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Мухаммед Саид Абдулла</h3>
+                  <p class="author-role">Занзибарский прозаик · <span class="tabular">1918–1991</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Основатель жанра суахилийского детектива.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-mzimu-wa-watu-wa-kale">
+                  <div class="work-row">
+                    <span class="work-code">СВ-03.04</span>
+                    <a class="work-link" href="./works/muhammed-said-abdulla-mzimu-wa-watu-wa-kale.html">Мзиму ва вату ва кале («Святилище древних людей»)</a>
+                    <span class="work-meta">1960 · Детектив</span>
+                  </div>
+                  <p class="work-summary">Расследование загадочных событий вокруг старого святилища, которое ведёт сыщик Бвана Мганга.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+      <section class="catalog-section" id="sw-independence">
+        <div class="section-header">
+          <p class="section-kicker">Раздел IV · 1963–1980 годы</p>
+          <h2 class="section-title">Независимость: театр, роман и лирика</h2>
+          <p class="section-desc">Эпоха строительства нации: историческая драма, социальный реализм и поэзия узника совести.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-nyerere">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Джулиус Ньерере</h3>
+                  <p class="author-role">Первый президент Танзании, переводчик и политик · <span class="tabular">1922–1999</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Государственный деятель, перевёдший Шекспира на суахили.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-juliasi-kaizari">
+                  <div class="work-row">
+                    <span class="work-code">СВ-04.01</span>
+                    <a class="work-link" href="./works/nyerere-juliasi-kaizari.html">Юлиаси Кайзари</a>
+                    <span class="work-meta">1963 · Перевод драмы</span>
+                  </div>
+                  <p class="work-summary">Суахилийская версия «Юлия Цезаря» Шекспира, превращающая римскую трагедию в рассказ о власти и долге.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-ebrahim-hussein">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Ибрахим Хусейн</h3>
+                  <p class="author-role">Драматург и теоретик театра · <span class="tabular">род. 1943</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор исторических пьес, соединивших ритуал и политическую драму.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-kinjeketile">
+                  <div class="work-row">
+                    <span class="work-code">СВ-04.02</span>
+                    <a class="work-link" href="./works/ebrahim-hussein-kinjeketile.html">Киньекетиле</a>
+                    <span class="work-meta">1969 · Историческая драма</span>
+                  </div>
+                  <p class="work-summary">История пророка, поднявшего восстание Маджи-Маджи против немецких колонизаторов.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-kezilahabi">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Эуфрасе Кезилахаби</h3>
+                  <p class="author-role">Романист, поэт и философ · <span class="tabular">1944–2020</span></p>
+                </div>
+                <span class="author-count">2 произв.</span>
+              </header>
+              <p class="author-bio">Новатор, расширивший границы суахилийской прозы.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-rosa-mistika">
+                  <div class="work-row">
+                    <span class="work-code">СВ-04.03</span>
+                    <a class="work-link" href="./works/kezilahabi-rosa-mistika.html">Роза Мистика</a>
+                    <span class="work-meta">1971 · Роман</span>
+                  </div>
+                  <p class="work-summary">Трагедия школьницы из Танзании, ставшей жертвой семейной тирании и лицемерия.</p>
+                </li>
+                <li class="work-item" id="work-dunia-uwanja-wa-fujo">
+                  <div class="work-row">
+                    <span class="work-code">СВ-04.04</span>
+                    <a class="work-link" href="./works/kezilahabi-dunia-uwanja-wa-fujo.html">Дуния уванджа ва фуджо («Мир — арена хаоса»)</a>
+                    <span class="work-meta">1975 · Роман</span>
+                  </div>
+                  <p class="work-summary">Экзистенциальная история молодого человека в мире разочарования и одиночества.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-mohamed-suleiman-mohamed">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Мохамед Сулейман Мохамед</h3>
+                  <p class="author-role">Прозаик и драматург Занзибара · <span class="tabular">род. 1945</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Писатель, исследующий социальные контрасты Занзибара.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-nyota-ya-rehema">
+                  <div class="work-row">
+                    <span class="work-code">СВ-04.05</span>
+                    <a class="work-link" href="./works/mohamed-suleiman-mohamed-nyota-ya-rehema.html">Нйота я Рехема</a>
+                    <span class="work-meta">1976 · Роман</span>
+                  </div>
+                  <p class="work-summary">История девушки Рехемы, чья судьба разворачивается среди бедности и несправедливости.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-abdilatif-abdalla">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Абдулатиф Абдалла</h3>
+                  <p class="author-role">Поэт и политзаключённый · <span class="tabular">род. 1946</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Кенийский поэт, арестованный за критику правительства.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-sauti-ya-dhiki">
+                  <div class="work-row">
+                    <span class="work-code">СВ-04.06</span>
+                    <a class="work-link" href="./works/abdilatif-abdalla-sauti-ya-dhiki.html">Саути я Дхики («Голос страдания»)</a>
+                    <span class="work-meta">1973 · Сборник стихов</span>
+                  </div>
+                  <p class="work-summary">Стихи, написанные в тюрьме и переданные на волю, о свободе, несправедливости и надежде.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-penina-muhando">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Пенина Мухандо</h3>
+                  <p class="author-role">Драматург и преподавательница театрального искусства · <span class="tabular">род. 1948</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Одна из ведущих голосов танзанийского театра.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-hatia">
+                  <div class="work-row">
+                    <span class="work-code">СВ-04.07</span>
+                    <a class="work-link" href="./works/penina-muhando-hatia.html">Хатия («Вина»)</a>
+                    <span class="work-meta">1972 · Пьеса</span>
+                  </div>
+                  <p class="work-summary">Драма о женщине, оказавшейся перед выбором между семьёй и общественными ожиданиями.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+      <section class="catalog-section" id="sw-late-novel">
+        <div class="section-header">
+          <p class="section-kicker">Раздел V · 1979–2000 годы</p>
+          <h2 class="section-title">Поздний роман: Занзибар, город и утопия</h2>
+          <p class="section-desc">Историческая память Занзибара, городской детектив и философская фантастика.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-said-ahmed-mohamed">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Саид Ахмед Мохамед</h3>
+                  <p class="author-role">Романист, поэт и драматург · <span class="tabular">род. 1947</span></p>
+                </div>
+                <span class="author-count">2 произв.</span>
+              </header>
+              <p class="author-bio">Один из самых плодовитых современных авторов, обращающийся к социальной сатире.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-utengano">
+                  <div class="work-row">
+                    <span class="work-code">СВ-05.01</span>
+                    <a class="work-link" href="./works/said-ahmed-mohamed-utengano.html">Утенгано («Разлука»)</a>
+                    <span class="work-meta">1980 · Роман</span>
+                  </div>
+                  <p class="work-summary">Семейная драма в Занзибаре, где любовь и богатство сталкиваются с традицией.</p>
+                </li>
+                <li class="work-item" id="work-dunia-mti-mkavu">
+                  <div class="work-row">
+                    <span class="work-code">СВ-05.02</span>
+                    <a class="work-link" href="./works/said-ahmed-mohamed-dunia-mti-mkavu.html">Дуния мти мкаву («Мир — сухое дерево»)</a>
+                    <span class="work-meta">1980 · Роман</span>
+                  </div>
+                  <p class="work-summary">Рассказ о неравенстве и несправедливости в развивающемся обществе.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-adam-shafi">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Адам Шафи Адам</h3>
+                  <p class="author-role">Занзибарский писатель и политик · <span class="tabular">род. 1940</span></p>
+                </div>
+                <span class="author-count">2 произв.</span>
+              </header>
+              <p class="author-bio">Автор исторических романов о борьбе за свободу.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-kuli">
+                  <div class="work-row">
+                    <span class="work-code">СВ-05.03</span>
+                    <a class="work-link" href="./works/adam-shafi-kuli.html">Кули</a>
+                    <span class="work-meta">1979 · Исторический роман</span>
+                  </div>
+                  <p class="work-summary">Судьба портового грузчика, вовлечённого в профсоюзную борьбу против колониального режима.</p>
+                </li>
+                <li class="work-item" id="work-vuta-nkuvute">
+                  <div class="work-row">
+                    <span class="work-code">СВ-05.04</span>
+                    <a class="work-link" href="./works/adam-shafi-vuta-nkuvute.html">Вута н’кувуте («Тяни — тяну»)</a>
+                    <span class="work-meta">1999 · Исторический роман</span>
+                  </div>
+                  <p class="work-summary">Любовь на фоне политических потрясений Занзибара накануне революции 1964 года.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-katama-mkangi">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Катама Мканги</h3>
+                  <p class="author-role">Писатель и политолог · <span class="tabular">1944–2004</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор утопической прозы с острой социальной критикой.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-walenisi">
+                  <div class="work-row">
+                    <span class="work-code">СВ-05.05</span>
+                    <a class="work-link" href="./works/katama-mkangi-walenisi.html">Валениси</a>
+                    <span class="work-meta">1995 · Социальная утопия</span>
+                  </div>
+                  <p class="work-summary">Рассказ о воображаемом обществе, живущем по законам равенства, и о нарушении этих законов.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-ben-mtobwa">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Бен Мтобва</h3>
+                  <p class="author-role">Автор популярных детективов · <span class="tabular">1952–2020</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Писатель, создавший массовую городскую прозу на суахили.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-dar-es-salaam-usiku">
+                  <div class="work-row">
+                    <span class="work-code">СВ-05.06</span>
+                    <a class="work-link" href="./works/ben-mtobwa-dar-es-salaam-usiku.html">Дар-эс-Салам усику («Дар-эс-Салам ночью»)</a>
+                    <span class="work-meta">1990 · Детектив</span>
+                  </div>
+                  <p class="work-summary">Криминальная история из ночной жизни столицы, где переплетаются коррупция и страсти.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+      <section class="catalog-section" id="sw-world">
+        <div class="section-header">
+          <p class="section-kicker">Раздел VI · 1994 год — настоящее время</p>
+          <h2 class="section-title">Занзибар и мировое признание</h2>
+          <p class="section-desc">Литература суахилийского мира, вышедшая на мировую сцену.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-gurnah">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Абдулразак Гурна</h3>
+                  <p class="author-role">Писатель, лауреат Нобелевской премии по литературе 2021 года · <span class="tabular">род. 1948</span></p>
+                </div>
+                <span class="author-count">2 произв.</span>
+              </header>
+              <p class="author-bio">Уроженец Занзибара, живущий в Великобритании и пишущий на английском о памяти, колониализме и изгнании.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-paradise">
+                  <div class="work-row">
+                    <span class="work-code">СВ-06.01</span>
+                    <a class="work-link" href="./works/gurnah-paradise.html">Рай</a>
+                    <span class="work-meta">1994 · Роман</span>
+                  </div>
+                  <p class="work-summary">Путешествие юного Юсуфа с торговым караваном вглубь континента накануне немецкой колонизации.</p>
+                </li>
+                <li class="work-item" id="work-afterlives">
+                  <div class="work-row">
+                    <span class="work-code">СВ-06.02</span>
+                    <a class="work-link" href="./works/gurnah-afterlives.html">Посмертные жизни</a>
+                    <span class="work-meta">2020 · Роман</span>
+                  </div>
+                  <p class="work-summary">Судьбы нескольких героев в Восточной Африке в эпоху немецкого колониального владычества и Первой мировой войны.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+  </main>
+
+  <footer class="container site-footer">
+    <span>Untold Archive — Собрание суахилийской литературы</span>
+    <span>© <a href="https://untoldarchive.com/ru/" class="work-link">UntoldArchive.com</a></span>
+  </footer>
+</body>
+</html>
